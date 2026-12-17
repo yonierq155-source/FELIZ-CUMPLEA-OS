@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050510">
+<title>¡Feliz cumpleaños!</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;min-height:100%;font-family:Arial,Helvetica,sans-serif}
+  body{
+    min-height:100vh; overflow:hidden; color:white; background:#03030a;
+    display:flex; align-items:center; justify-content:center;
+  }
+  canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+  .stars{position:fixed;inset:0;z-index:1;pointer-events:none;
+    background-image:radial-gradient(#fff 1px,transparent 1px),radial-gradient(#8bdcff 1px,transparent 1px);
+    background-size:97px 97px,151px 151px;background-position:0 0,40px 70px;opacity:.25}
+  .card{position:relative;z-index:2;text-align:center;padding:30px 22px;max-width:700px;width:100%}
+  .eyebrow{letter-spacing:.45em;text-transform:uppercase;color:#c8c5ff;font-size:.8rem}
+  h1{font-size:clamp(2.3rem,10vw,5.7rem);line-height:1.08;margin:20px 0 14px;font-weight:900}
+  h1 span{display:inline-block;animation:glow 2s ease-in-out infinite alternate}
+  h1 span:nth-child(3n+1){color:#ff70d2} h1 span:nth-child(3n+2){color:#8f8bff}
+  h1 span:nth-child(3n){color:#ffe66d}
+  .name{color:#80f4dc;text-shadow:0 0 22px #53e6d4}
+  .message{font-size:clamp(1rem,3.5vw,1.35rem);line-height:1.6;color:#e6e5f2;margin:22px auto;max-width:520px}
+  button{border:1px solid #aaa4ff;background:#ffffff12;color:white;border-radius:999px;padding:13px 25px;font-size:1rem;cursor:pointer;backdrop-filter:blur(8px)}
+  button:hover{background:#ffffff25;transform:translateY(-2px)}
+  .hint{font-size:.8rem;color:#aaa8c4;margin-top:17px}
+  @keyframes glow{from{filter:drop-shadow(0 0 4px currentColor);transform:translateY(0)}to{filter:drop-shadow(0 0 15px currentColor);transform:translateY(-4px)}}
+</style>
+</head>
+<body>
+<canvas id="fireworks"></canvas><div class="stars"></div>
+<main class="card">
+  <div class="eyebrow">Hoy es un día especial</div>
+  <h1 id="headline" aria-label="Feliz cumpleaños"></h1>
+  <div class="message" id="message">
+    Que este nuevo año de vida esté lleno de momentos increíbles,
+    sueños cumplidos, sonrisas y personas que te hagan feliz. ✨
+  </div>
+  <button id="celebrate">🎉 ¡ fuegos artificiales!</button>
+  <div class="hint">Que nunca se apaguen esa luz y esa alegría que te hacen especial.💫💜</div>
+</main>
+<script>
+  // Personaliza aquí el nombre y el mensaje:
+  const nombre = "Lorena";
+  const mensaje = "Que este nuevo año de vida esté lleno de momentos increíbles, sueños cumplidos, sonrisas y personas que te hagan feliz. ¡Nunca dejes de brillar! ✨";
+
+  const title = "HAPPY BIRTHDAY!";
+  const headline = document.getElementById("headline");
+  [...title].forEach((ch,i)=>{
+    const s=document.createElement("span");
+    s.textContent=ch===" "?" ":ch;
+    s.style.animationDelay=(i*.08)+"s";
+    headline.appendChild(s);
+  });
+  const nameLine=document.createElement("div");
+  nameLine.className="name";
+  nameLine.style.fontSize="clamp(1.8rem,7vw,3.5rem)";
+  nameLine.style.marginTop="12px";
+  nameLine.textContent=nombre;
+  headline.appendChild(nameLine);
+  document.getElementById("message").textContent=mensaje;
+
+  const canvas=document.getElementById("fireworks"),ctx=canvas.getContext("2d");
+  let w,h,particles=[];
+  function resize(){w=canvas.width=innerWidth*devicePixelRatio;h=canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);w=innerWidth;h=innerHeight}
+  addEventListener("resize",resize);resize();
+  function burst(x=Math.random()*w,y=Math.random()*h*.58){
+    const hue=Math.random()*360;
+    for(let i=0;i<75;i++){
+      const a=Math.PI*2*i/75, speed=1.2+Math.random()*4;
+      particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:65+Math.random()*25,max:90,hue});
+    }
+  }
+  function animate(){
+    ctx.fillStyle="rgba(3,3,10,.19)";ctx.fillRect(0,0,w,h);
+    particles=particles.filter(p=>p.life>0);
+    for(const p of particles){
+      p.x+=p.vx;p.y+=p.vy;p.vy+=.025;p.vx*=.99;p.vy*=.99;p.life--;
+      ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);
+      ctx.fillStyle=`hsla(${p.hue},100%,70%,${p.life/p.max})`;ctx.fill();
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+  setInterval(()=>burst(),1150);
+  document.getElementById("celebrate").addEventListener("click",()=>{burst(w*.3,h*.35);burst(w*.7,h*.3);burst(w*.5,h*.55)});
+  document.addEventListener("pointerdown",e=>{if(e.target.tagName!=="BUTTON")burst(e.clientX,e.clientY)});
+</script>
+</body>
+</html>
